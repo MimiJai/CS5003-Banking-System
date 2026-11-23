@@ -38,4 +38,3 @@ public class Activity {
         return String.format("[%s] %s: %.2f", transactionDate, transactionType, transactionAmount);
     }
 }
-EOF
