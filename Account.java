@@ -32,6 +32,11 @@ public class Account {
         if (amount <= 0) {
             throw new IllegalArgumentException("Deposit amount must be greater than zero.");
         }
+        // Bug fix: check the date BEFORE changing the balance, so a bad date
+        // can no longer change the balance without recording the activity.
+        if (date == null) {
+            throw new IllegalArgumentException("Transaction date cannot be null.");
+        }
         currentBalance += amount;
         activityHistory.addActivity(new Activity("Deposit", amount, date));
     }
@@ -40,11 +45,21 @@ public class Account {
         if (amount <= 0) {
             throw new IllegalArgumentException("Withdrawal amount must be greater than zero.");
         }
+        // Bug fix: check the date BEFORE changing the balance (see deposit).
+        if (date == null) {
+            throw new IllegalArgumentException("Transaction date cannot be null.");
+        }
         if (currentBalance - amount < 0) {
             throw new IllegalArgumentException("Insufficient funds: balance cannot become negative.");
         }
         currentBalance -= amount;
         activityHistory.addActivity(new Activity("Withdrawal", amount, date));
+    }
+
+    // Used only when loading saved data from a file: puts a saved activity
+    // back into the history WITHOUT changing the balance again.
+    void restoreActivity(Activity activity) {
+        activityHistory.addActivity(activity);
     }
 
     public String getAccountNumber() {
